@@ -338,14 +338,28 @@ window.addEventListener("message",e=>{const d=e.data;if(!d||d.hyAcademiaApi!==1)
  const p=hyApiPendentes[d.reqId];if(!p)return;delete hyApiPendentes[d.reqId];clearTimeout(p.timer);p.res(d.resultado)});
 function chamarServidor(fn,...args){return new Promise((res,rej)=>{
  if(window.google&&google.script&&google.script.run){google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args);return}
- const reqId="hy"+Date.now()+"-"+(++hyApiSeq);
- const timer=setTimeout(()=>{delete hyApiPendentes[reqId];rej(new Error("sem-servidor"))},60000);
- hyApiPendentes[reqId]={res,timer};
+ // reqId aleatório 128 bits: também é a chave secreta para recolher o
+ // resultado por JSONP se o postMessage do iframe sandbox não chegar.
+ const reqId="hy"+[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");
+ let feito=false,poll=null;
+ const terminar=(ok,valor)=>{if(feito)return;feito=true;clearTimeout(timer);if(poll)clearInterval(poll);delete hyApiPendentes[reqId];ok?res(valor):rej(valor)};
+ const timer=setTimeout(()=>terminar(false,new Error("sem-servidor")),60000);
+ hyApiPendentes[reqId]={res:v=>terminar(true,v),timer};
  const iframe=document.createElement("iframe");iframe.name=reqId;iframe.style.display="none";iframe.setAttribute("aria-hidden","true");
  const form=document.createElement("form");form.method="post";form.action=HY_API_PLATAFORMA;form.target=reqId;form.style.display="none";
  [["acao","api"],["fn",fn],["args",JSON.stringify(args)],["reqId",reqId]].forEach(([n,v])=>{const i=document.createElement("input");i.type="hidden";i.name=n;i.value=v;form.appendChild(i)});
- document.body.append(iframe,form);form.submit();
- setTimeout(()=>{form.remove();iframe.remove()},65000)})}
+ // Dentro do diálogo modal aberto (fora dele o body fica inerte).
+ const dlg=document.getElementById("dlg-conta");
+ (dlg&&dlg.open?dlg:document.body).append(iframe,form);form.submit();
+ setTimeout(()=>{form.remove();iframe.remove()},65000);
+ // Canal alternativo: recolher resultado (uso único) por JSONP.
+ poll=setInterval(()=>{if(feito){clearInterval(poll);return}
+  const cb="hyCb"+(++hyApiSeq);
+  const s=document.createElement("script");
+  window[cb]=d=>{delete window[cb];s.remove();if(d&&!d.pendente&&d.reqId===reqId)terminar(true,d.resultado)};
+  s.onerror=()=>{delete window[cb];s.remove()};
+  s.src=HY_API_PLATAFORMA+"?acao=api-resultado&reqId="+reqId+"&callback="+cb;
+  document.head.appendChild(s)},1500)})}
 function msgConta(texto){const m=$("msg-conta");if(m)m.innerHTML=texto?`<p class="erro">${esc(texto)}</p>`:""}
 async function criarConta(){const nome=$("c-nome").value.trim(),email=emailFluxo,pass=$("c-pass").value;
  if(!nome||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||pass.length<8)return msgConta("Preenche o nome completo, um email válido e uma palavra-passe com pelo menos 8 caracteres.");
