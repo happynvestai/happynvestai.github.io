@@ -30,7 +30,7 @@ input{width:100%;box-sizing:border-box;padding:13px;margin:6px 0 10px;border:1px
 .links-rodape{text-align:center;line-height:1.6;margin:20px 0 8px;font-size:16px}
 hr{border:0;border-top:3px solid #B7E33C;margin:24px 0 16px}.slogan{font-weight:700;color:#0B4F4A}.rodape{font-size:13px;color:#456;text-align:center}
 .legal-links{line-height:1.9;text-align:center}.legal-links a{white-space:nowrap;color:#0F766E;font-weight:700;text-decoration:underline}
-.legal-links a:visited{color:#0F766E}@media(max-width:480px){.legal-links{font-size:.92rem}}
+.legal-links a:visited{color:#0F766E}.politicas-aceitacao a,.politicas-aceitacao a:visited{color:#0F766E;font-weight:700;text-decoration:underline;font:inherit}@media(max-width:480px){.legal-links{font-size:.92rem}}
 .ajuda{max-width:640px;margin:0 auto;text-align:left}.ajuda h2{color:#0B4F4A;font-size:18px;text-align:center}
 .ajuda details{border:1px solid #c9d8d3;border-radius:10px;padding:10px 14px;margin:8px 0}
 .ajuda summary{font-weight:700;color:#0B4F4A;cursor:pointer}.ajuda p{color:#345;line-height:1.55;font-size:15px}
@@ -44,7 +44,7 @@ hr{border:0;border-top:3px solid #B7E33C;margin:24px 0 16px}.slogan{font-weight:
 <label>Nome (opcional)<input id="nl-nome" autocomplete="name" placeholder="O teu primeiro nome"></label>
 <label>E-mail<input id="nl-email" type="email" autocomplete="email" placeholder="O teu e-mail" required></label>
 <input id="nl-website" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
-<label style="font-weight:400"><input id="nl-politicas" type="checkbox" style="width:auto"> Li e aceito todas as Políticas da HappYnvest AI (<a href="https://happynvestai.com/Condi%C3%A7%C3%B5es%20do%20Servi%C3%A7o" target="_blank" rel="noopener">Termos de Serviço</a> e <a href="https://happynvestai.com/Pol%C3%ADtica%20de%20Privacidade" target="_blank" rel="noopener">Política de Privacidade</a>)</label>
+<label class="politicas-aceitacao" style="font-weight:400"><input id="nl-politicas" type="checkbox" style="width:auto"> Li e aceito todas as Políticas da HappYnvest AI (<a href="https://happynvestai.com/Condi%C3%A7%C3%B5es%20do%20Servi%C3%A7o" target="_blank" rel="noopener">Condições do Serviço</a> e <a href="https://happynvestai.com/Pol%C3%ADtica%20de%20Privacidade" target="_blank" rel="noopener">Política de Privacidade</a>)</label>
 <div id="msg-newsletter" aria-live="polite"></div>
 <button class="botao" id="btn-newsletter" type="submit">Subscrever</button></form>
 <p class="nota">Enviamos um e-mail de confirmação — a subscrição só fica ativa depois de confirmares. Podes cancelar a qualquer momento, com um clique em cada edição.</p>
@@ -79,7 +79,7 @@ function subscrever(ev){
   var email=document.getElementById("nl-email").value.trim().toLowerCase();
   var website=document.getElementById("nl-website").value;
   if(website)return false;
-  if(!document.getElementById("nl-politicas").checked){m.innerHTML='<p class="erro">Para subscreveres, lê e aceita os Termos de Serviço e a Política de Privacidade.</p>';return false;}
+  if(!document.getElementById("nl-politicas").checked){m.innerHTML='<p class="erro">Para subscreveres, lê e aceita as Condições do Serviço e a Política de Privacidade.</p>';return false;}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){m.innerHTML='<p class="erro">Coloca um e-mail válido para subscreveres.</p>';return false;}
   btn.disabled=true;btn.textContent="A subscrever…";m.innerHTML="";
   var corpo=new URLSearchParams({acao:"subscrever",nome:nome,email:email,website:website,
