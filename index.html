@@ -34,7 +34,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedido=e;if(!local
 document.getElementById('btn-instalar').onclick=async()=>{if(pedido){pedido.prompt();await pedido.userChoice;pedido=null}caixa.style.display='none';localStorage.setItem('hy-instalar-fechado','1')};
 document.getElementById('fechar-instalar').onclick=()=>{caixa.style.display='none';localStorage.setItem('hy-instalar-fechado','1')};
 </script>
-<div id="notificacoes-app" role="dialog" aria-label="Notificações" style="display:none;position:fixed;left:12px;right:12px;bottom:96px;z-index:61;background:#0B4F4A;color:#fff;border-radius:16px;padding:14px 16px;align-items:center;gap:12px;box-shadow:0 8px 30px rgba(0,0,0,.35);max-width:560px;margin:0 auto;font-family:system-ui"><img src="icon-192.png" style="width:44px;height:44px;border-radius:50%" alt=""><div style="flex:1"><b>Aceitas receber notificações?</b><br><span style="font-size:.9rem;opacity:.92">Novidades e lembretes da HappYnvest AI, sem spam. Podes desligar quando quiseres.</span></div><button id="btn-notif-ativar" style="background:#A3E635;color:#0B4F4A;border:0;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer">Ativar</button><button id="btn-notif-agora-nao" style="background:none;border:0;color:#fff;font-weight:700;cursor:pointer">Agora não</button></div>
+<div id="notificacoes-app" role="dialog" aria-label="Notificações" style="display:none;position:fixed;left:12px;right:12px;bottom:96px;z-index:61;background:#0B4F4A;color:#fff;border-radius:16px;padding:14px 16px;align-items:center;gap:12px;box-shadow:0 8px 30px rgba(0,0,0,.35);max-width:560px;margin:0 auto;font-family:system-ui"><img src="icon-192.png" style="width:44px;height:44px;border-radius:50%" alt=""><div style="flex:1"><b>Aceitas receber notificações?</b><br><span style="font-size:.9rem;opacity:.92">Novidades e lembretes da HappYnvest AI, sem spam — inclui a contagem decrescente até 1 de janeiro, às 00:00. Podes desligar quando quiseres.</span></div><button id="btn-notif-ativar" style="background:#A3E635;color:#0B4F4A;border:0;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer">Ativar</button><button id="btn-notif-agora-nao" style="background:none;border:0;color:#fff;font-weight:700;cursor:pointer">Agora não</button></div>
 <p class="small" style="text-align:center"><button id="btn-notif-toggle" style="background:none;border:0;color:#0F766E;font-weight:700;text-decoration:underline;cursor:pointer;font-size:.95rem">Notificações</button></p>
 <script>
 const caixaNotif=document.getElementById('notificacoes-app');
@@ -42,6 +42,54 @@ function prefNotif(){try{return JSON.parse(localStorage.getItem('hy-notificacoes
 function guardarPrefNotif(v){localStorage.setItem('hy-notificacoes',JSON.stringify(v));atualizarBotaoNotif()}
 function atualizarBotaoNotif(){const p=prefNotif();const b=document.getElementById('btn-notif-toggle');
  b.textContent='Notificações: '+((p&&p.estado==='ligadas'&&'Notification' in window&&Notification.permission==='granted')?'ligadas — desligar':'desligadas — ativar')}
+
+/* Contagem decrescente local 7→0: sem push remoto/servidor. Só neste aparelho,
+   com permissão concedida. Usa Notification Triggers quando disponível;
+   caso contrário, temporizadores enquanto a app/página estiver ativa e
+   verificação ao abrir (janela de 12h, sem duplicar). 00:00 Europe/Lisbon
+   em dez/jan = 00:00 UTC (hora de inverno). */
+const CONTAGEM=[
+ {tag:'hy-contagem-7',quando:Date.UTC(2026,11,25),ate:Date.UTC(2026,11,26),titulo:'Faltam 7 dias 🎄',corpo:'7… Feliz Natal! Começa a contagem: paga-te a ti primeiro. A 1 de janeiro nasce a HappYnvest AI.'},
+ {tag:'hy-contagem-6',quando:Date.UTC(2026,11,26),titulo:'Faltam 6 dias 🪙',corpo:'6… Antes de investir, segurança: a tua rede de segurança. A 2 de janeiro, à meia-noite, explicamos.'},
+ {tag:'hy-contagem-5',quando:Date.UTC(2026,11,27),titulo:'Faltam 5 dias 🪙',corpo:'5… O dinheiro parado encolhe. A 3 de janeiro mostramos porquê, sem complicações.'},
+ {tag:'hy-contagem-4',quando:Date.UTC(2026,11,28),titulo:'Faltam 4 dias 🪙',corpo:'4… O tempo multiplica: pequenas quantias, muito tempo. A 4 de janeiro, à meia-noite.'},
+ {tag:'hy-contagem-3',quando:Date.UTC(2026,11,29),titulo:'Faltam 3 dias 🪙',corpo:'3… Liberdade financeira antes da reforma? A pista chama-se FIRE. A 5 de janeiro explicamos, sem promessas.'},
+ {tag:'hy-contagem-2',quando:Date.UTC(2026,11,30),titulo:'Faltam 2 dias 🪙',corpo:'2… O saldo parado pode render. A 6 de janeiro falamos das condições todas, sem recomendação.'},
+ {tag:'hy-contagem-1',quando:Date.UTC(2026,11,31),titulo:'Falta 1 dia 🪙',corpo:'1… Esta noite, à meia-noite, nasce a HappYnvest AI. Última pista: dinheiro de volta nas compras.'},
+ {tag:'hy-contagem-0',quando:Date.UTC(2027,0,1),titulo:'Feliz Ano Novo! 🎉',corpo:'Nasceu a HappYnvest AI. Investe com Inteligência. Pay Yourself First.'}];
+let temporizadoresContagem=[];
+function contagemEnviadas(){try{return JSON.parse(localStorage.getItem('hy-contagem-enviadas'))||[]}catch(e){return[]}}
+function marcarContagemEnviada(tag){const e=contagemEnviadas();if(!e.includes(tag)){e.push(tag);localStorage.setItem('hy-contagem-enviadas',JSON.stringify(e))}}
+function notificacoesLigadas(){const p=prefNotif();return p&&p.estado==='ligadas'&&'Notification' in window&&Notification.permission==='granted'}
+async function mostrarContagem(item){
+ if(!notificacoesLigadas()||contagemEnviadas().includes(item.tag))return;
+ marcarContagemEnviada(item.tag);
+ const opcoes={body:item.corpo,icon:'icon-192.png',badge:'icon-192.png',tag:item.tag};
+ try{const reg=await navigator.serviceWorker.ready;await reg.showNotification(item.titulo,opcoes)}
+ catch(e){try{new Notification(item.titulo,opcoes)}catch(e2){}}}
+async function agendarContagem(){
+ cancelarContagem(false);
+ if(!notificacoesLigadas())return;
+ const agora=Date.now(),enviadas=contagemEnviadas();
+ for(const item of CONTAGEM){
+  if(enviadas.includes(item.tag))continue;
+  if(item.quando<=agora){ /* devida há <12h e ainda não mostrada: mostra ao abrir */
+   if(item.ate?agora<item.ate:agora-item.quando<12*3600*1000)mostrarContagem(item);continue}
+  let agendada=false;
+  try{ /* Notification Triggers (Chrome/Android): dispara mesmo com app fechada, sem servidor */
+   if('TimestampTrigger' in window&&navigator.serviceWorker){
+    const reg=await navigator.serviceWorker.ready;
+    await reg.showNotification(item.titulo,{body:item.corpo,icon:'icon-192.png',badge:'icon-192.png',tag:item.tag,showTrigger:new TimestampTrigger(item.quando)});
+    agendada=true}
+  }catch(e){}
+  if(!agendada){const espera=item.quando-agora;
+   if(espera<2147483647)temporizadoresContagem.push(setTimeout(()=>mostrarContagem(item),espera))}}}
+function cancelarContagem(fecharAgendadas=true){
+ temporizadoresContagem.forEach(clearTimeout);temporizadoresContagem=[];
+ if(fecharAgendadas&&navigator.serviceWorker)navigator.serviceWorker.ready.then(async reg=>{
+  try{const ns=await reg.getNotifications({includeTriggered:true});
+   ns.filter(n=>n.tag&&n.tag.startsWith('hy-contagem-')).forEach(n=>n.close())}catch(e){}}).catch(()=>{})}
+
 async function mostrarBoasVindas(){const titulo='HappYnvest AI 🪙';
  const opcoes={body:'Notificações ativas. Investe com Inteligência. Pay Yourself First.',icon:'icon-192.png',badge:'icon-192.png',tag:'hy-boas-vindas'};
  try{const reg=await navigator.serviceWorker.ready;await reg.showNotification(titulo,opcoes)}
@@ -50,14 +98,14 @@ async function ativarNotif(){caixaNotif.style.display='none';
  if(!('Notification' in window)){alert('Este navegador não suporta notificações. No iPhone, instala primeiro a app (Partilhar → Adicionar ao ecrã principal) e ativa depois.');return}
  let permissao=Notification.permission;
  try{if(permissao==='default')permissao=await Notification.requestPermission()}catch(e){}
- if(permissao==='granted'){guardarPrefNotif({estado:'ligadas',quando:Date.now()});mostrarBoasVindas()}
+ if(permissao==='granted'){guardarPrefNotif({estado:'ligadas',quando:Date.now()});mostrarBoasVindas();agendarContagem()}
  else{guardarPrefNotif({estado:'recusadas',quando:Date.now()});
   alert('Notificações não ativadas. Se mudares de ideias, permite-as nas definições do site/app do teu aparelho.')}}
 document.getElementById('btn-notif-ativar').onclick=ativarNotif;
-document.getElementById('btn-notif-agora-nao').onclick=()=>{guardarPrefNotif({estado:'agora-nao',quando:Date.now()});caixaNotif.style.display='none'};
+document.getElementById('btn-notif-agora-nao').onclick=()=>{guardarPrefNotif({estado:'agora-nao',quando:Date.now()});cancelarContagem();caixaNotif.style.display='none'};
 document.getElementById('btn-notif-toggle').onclick=()=>{const p=prefNotif();
- if(p&&p.estado==='ligadas'){guardarPrefNotif({estado:'desligadas',quando:Date.now()});alert('Notificações desligadas neste aparelho.')}else ativarNotif()};
-atualizarBotaoNotif();
+ if(p&&p.estado==='ligadas'){guardarPrefNotif({estado:'desligadas',quando:Date.now()});cancelarContagem();alert('Notificações desligadas neste aparelho.')}else ativarNotif()};
+atualizarBotaoNotif();agendarContagem();
 addEventListener('load',()=>setTimeout(()=>{if(!('Notification' in window))return;const p=prefNotif();
  if(Notification.permission!=='default')return;
  if(p&&p.estado==='agora-nao'&&Date.now()-p.quando<30*24*3600*1000)return;
