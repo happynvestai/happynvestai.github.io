@@ -1,0 +1,103 @@
+<!doctype html><html lang="pt"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Métricas — HappYnvest AI</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="canonical" href="https://happynvestai.com/metricas">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0F766E">
+<link rel="apple-touch-icon" href="/icon-192.png"><link rel="icon" type="image/png" href="/icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px 12px;background:#E6F4F1;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#123}
+.bloco{background:#fff;border:2px solid #0F766E;border-radius:16px;padding:24px 28px;margin:0 auto 18px;max-width:1100px}
+.bloco.estreito{max-width:560px;text-align:center}
+h1{font-size:26px;margin:8px 0;color:#0B4F4A;text-align:center}h2{margin-top:0;color:#0B4F4A}
+.flex{display:flex;gap:18px;flex-wrap:wrap}.flex>div{flex:1;min-width:280px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #d7e8e4;padding:7px;text-align:left;font-size:14px}
+label{display:block;font-weight:600;margin-top:10px;text-align:left}
+input{width:100%;padding:13px;margin:6px 0 10px;border:1px solid #c9d8d3;border-radius:8px;font-size:1rem;background:#fff}
+.botao{display:block;width:100%;background:#0F766E;color:#fff;border:0;font-weight:800;font-size:17px;padding:16px 28px;border-radius:12px;margin:16px 0;cursor:pointer}
+.botao:disabled{background:#9AA5A1;cursor:not-allowed}
+.erro{background:#FDECEA;border:1px solid #B3261E;border-radius:10px;padding:12px;color:#7A1F1A}
+.nota{color:#345;line-height:1.55}
+a{color:#0F766E;font-weight:700}
+</style></head><body>
+<h1>🪙 Métricas HappYnvest AI</h1>
+<div id="app"><div class="bloco estreito"><p class="nota">A verificar sessão…</p></div></div>
+<script>
+const HY_API_PLATAFORMA="https://script.google.com/macros/s/AKfycbxRp98aAKbQk7E-yGQ2Tpz6agzoMrNzfhUjuoaRUFADThPl9YJrDyaOehO8AssbatJy/exec";
+const EMAIL_MARCA="happynvestai@gmail.com",VERSAO_POLITICAS="2026-12-25-v3";
+let hyApiSeq=0;const hyApiPendentes={};
+window.addEventListener("message",e=>{const d=e.data;if(!d||d.hyAcademiaApi!==1)return;
+ if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)&&e.origin!=="https://script.google.com")return;
+ const p=hyApiPendentes[d.reqId];if(!p)return;delete hyApiPendentes[d.reqId];clearTimeout(p.timer);p.res(d.resultado)});
+function chamarServidor(fn,...args){return new Promise((res,rej)=>{
+ const reqId="hy"+Date.now()+"-"+(++hyApiSeq);
+ const timer=setTimeout(()=>{delete hyApiPendentes[reqId];rej(new Error("sem-servidor"))},60000);
+ hyApiPendentes[reqId]={res,timer};
+ const iframe=document.createElement("iframe");iframe.name=reqId;iframe.style.display="none";iframe.setAttribute("aria-hidden","true");
+ const form=document.createElement("form");form.method="post";form.action=HY_API_PLATAFORMA;form.target=reqId;form.style.display="none";
+ [["acao","api"],["fn",fn],["args",JSON.stringify(args)],["reqId",reqId]].forEach(([n,v])=>{const i=document.createElement("input");i.type="hidden";i.name=n;i.value=v;form.appendChild(i)});
+ document.body.append(iframe,form);form.submit();
+ setTimeout(()=>{form.remove();iframe.remove()},65000)})}
+async function hash(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function lerToken(){try{return JSON.parse(localStorage.getItem("hy_token"))}catch(e){return null}}
+function negado(msg){
+ document.getElementById("app").innerHTML=`<div class="bloco estreito"><h2>Acesso reservado</h2>
+ <p class="nota">Página privada, só para o perfil da marca (${EMAIL_MARCA}).</p>
+ ${msg?`<p class="erro">${esc(msg)}</p>`:""}
+ <form id="form-entrar"><label>E-mail da marca<input id="m-email" type="email" autocomplete="username" value="${EMAIL_MARCA}" required></label>
+ <label>Palavra-passe<input id="m-pass" type="password" autocomplete="current-password" required></label>
+ <label style="font-weight:400"><input type="checkbox" id="m-politicas" style="width:auto"> Li e aceito todas as Políticas da HappYnvest AI (<a href="https://happynvestai.com/Condi%C3%A7%C3%B5es%20do%20Servi%C3%A7o">Condições do Serviço</a> e <a href="https://happynvestai.com/Pol%C3%ADtica%20de%20Privacidade">Política de Privacidade</a>)</label>
+ <button class="botao" id="m-btn" type="submit">Entrar</button></form></div>`;
+ document.getElementById("form-entrar").addEventListener("submit",async ev=>{
+  ev.preventDefault();
+  const email=document.getElementById("m-email").value.trim().toLowerCase();
+  const pass=document.getElementById("m-pass").value,btn=document.getElementById("m-btn");
+  if(email!==EMAIL_MARCA)return negado("Acesso reservado ao perfil da marca.");
+  if(!document.getElementById("m-politicas").checked)return negado("Lê e aceita as Condições do Serviço e a Política de Privacidade.");
+  btn.disabled=true;btn.textContent="A entrar…";
+  try{
+   const r=await chamarServidor("entrarConta",email,await hash("HappYnvestAI|"+email+"|"+pass),true,VERSAO_POLITICAS);
+   if(!r||!r.ok||!r.token)return negado((r&&r.erro)||"Não conseguimos entrar.");
+   try{localStorage.setItem("hy_token",JSON.stringify(r.token))}catch(e){}
+   carregar(r.token);
+  }catch(e){negado("Sem ligação ao servidor. Tenta outra vez.")}
+ })}
+async function carregar(token){
+ document.getElementById("app").innerHTML='<div class="bloco estreito"><p class="nota">A carregar métricas…</p></div>';
+ try{
+  const r=await chamarServidor("obterMetricas",token);
+  if(!r||!r.ok)return negado("Acesso reservado ao perfil da marca.");
+  desenhar(r);
+ }catch(e){negado("Sem ligação ao servidor. Tenta outra vez.")}
+}
+function pct(a,b){return (a==null||b==null||b===0)?null:(a-b)/b*100}
+function grafico(series){var pts=[];series.forEach(function(s){s.valores.forEach(function(v){if(v!=null)pts.push(v)})});
+ if(!pts.length)return "<p>Sem dados suficientes para gráfico — primeira recolha registada; o crescimento aparece a partir da segunda recolha mensal.</p>";
+ var min=Math.min.apply(null,pts.concat([0])),max=Math.max.apply(null,pts.concat([0]));if(min===max){max+=1;min-=1}
+ var W=520,H=220,P=34;function X(i,n){return P+(n<=1?W/2:i*(W-2*P)/(n-1))}function Y(v){return H-P-(v-min)*(H-2*P)/(max-min)}
+ var svg='<svg viewBox="0 0 '+W+" "+H+'" style="width:100%;height:auto">';
+ svg+='<line x1="'+P+'" y1="'+Y(0)+'" x2="'+(W-P)+'" y2="'+Y(0)+'" stroke="#bbb"/>';
+ series.forEach(function(s){var d="";s.valores.forEach(function(v,i){if(v==null)return;d+=(d?"L":"M")+X(i,s.valores.length)+" "+Y(v)+" "});
+  if(d)svg+='<path d="'+d+'" fill="none" stroke="'+s.cor+'" stroke-width="3"/>';
+  s.valores.forEach(function(v,i){if(v!=null)svg+='<circle cx="'+X(i,s.valores.length)+'" cy="'+Y(v)+'" r="4" fill="'+s.cor+'"><title>'+esc(s.nome)+" "+esc(s.datas[i])+": "+v.toFixed(2)+"%</title></circle>"})});
+ svg+="</svg><p>"+series.map(function(s){return '<span style="color:'+s.cor+'">● '+esc(s.nome)+"</span>"}).join(" &nbsp; ")+"</p>";return svg}
+function tabela(r,data,plat){var linhas=r.registos.filter(function(x){return x.data===data&&(!plat||x.plataforma===plat)});
+ return "<table><tr><th>Plataforma / serviço</th><th>"+esc(data)+"</th></tr>"+linhas.map(function(x){return "<tr><td>"+esc(x.plataforma)+"</td><td>"+esc(x.texto)+"</td></tr>"}).join("")+"</table>"}
+function desenhar(r){
+ var datas=[...new Set(r.registos.map(function(x){return x.data}))].sort();
+ var ultima=datas[datas.length-1];
+ function seriePlat(p){return datas.map(function(d){var x=r.registos.filter(function(y){return y.data===d&&y.plataforma===p&&y.valor!=null})[0];return x?x.valor:null})}
+ function crescimento(vals){return vals.map(function(v,i){return i===0?null:pct(v,vals[i-1])})}
+ var globais=datas.map(function(d){var s=0,tem=false;r.registos.forEach(function(x){if(x.data===d&&x.metrica==="seguidores"&&x.valor!=null){s+=x.valor;tem=true}});return tem?s:null});
+ var sp=seriePlat("S&P 500");
+ var html='<div class="bloco"><h2>Crescimento global mensal (%) vs S&P 500 (%)</h2><div class="flex"><div>'+
+  grafico([{nome:"HappYnvest AI (seguidores totais)",cor:"#0f766e",valores:crescimento(globais),datas:datas},
+  {nome:"S&P 500",cor:"#84cc16",valores:crescimento(sp),datas:datas}])+'</div><div>'+tabela(r,ultima,null)+"</div></div></div>";
+ r.plataformas.forEach(function(p){var vals=seriePlat(p);html+='<div class="bloco"><h2>'+esc(p)+'</h2><div class="flex"><div>'+
+  grafico([{nome:p+" crescimento %",cor:"#0f766e",valores:crescimento(vals),datas:datas}])+'</div><div>'+tabela(r,ultima,p)+"</div></div></div>"});
+ document.getElementById("app").innerHTML=html;
+}
+const tokenInicial=lerToken();
+if(tokenInicial)carregar(tokenInicial);else negado();
+</script></body></html>
