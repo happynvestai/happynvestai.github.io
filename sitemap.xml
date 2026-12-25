@@ -12,4 +12,28 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://happynvestai.com/Condi%C3%A7%C3%B5es%20do%20Servi%C3%A7o</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://happynvestai.com/Pol%C3%ADtica%20de%20Privacidade</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://happynvestai.com/Pol%C3%ADtica%20de%20Cookies</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://happynvestai.com/Processamento%20de%20Dados</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
 </urlset>
