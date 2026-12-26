@@ -534,7 +534,7 @@ function renderPerfil(){const r=perfilCompleto;if(!r)return;
  const newsletterAtiva=r.newsletter.estado==="confirmado";
  $("perfil").innerHTML=`<button class="ver" onclick="voltarPrincipal()">‹ Voltar à página principal</button>
  <h2>O meu perfil</h2>
- <p>Olá, <strong>${esc(r.primeiroNome)}</strong> 🪙 Esta é a tua área individual: só tu vês estes dados. Para os outros alunos aparece apenas o teu primeiro nome.</p>
+ <p>Olá, <strong>${esc(r.primeiroNome)}</strong> 🪙 Esta é a tua área individual: só tu vês estes dados.</p>
  <div id="msg-perfil" aria-live="polite"></div>
  <div class="perfil-bloco"><h3>Dados da conta</h3>
   <div class="perfil-linha"><span>Nome completo (diploma)</span><strong>${esc(r.nome)}</strong></div>
