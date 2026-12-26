@@ -82,6 +82,8 @@ function grafico(series){var pts=[];series.forEach(function(s){s.valores.forEach
   if(d)svg+='<path d="'+d+'" fill="none" stroke="'+s.cor+'" stroke-width="3"/>';
   s.valores.forEach(function(v,i){if(v!=null)svg+='<circle cx="'+X(i,s.valores.length)+'" cy="'+Y(v)+'" r="4" fill="'+s.cor+'"><title>'+esc(s.nome)+" "+esc(s.datas[i])+": "+v.toFixed(2)+"%</title></circle>"})});
  svg+="</svg><p>"+series.map(function(s){return '<span style="color:'+s.cor+'">● '+esc(s.nome)+"</span>"}).join(" &nbsp; ")+"</p>";return svg}
+function tabelaNewsletter(r){var n=r.newsletter||{};
+ return "<table><tr><th>Ativos</th><th>Pendentes</th></tr><tr><td>"+(n.ativos==null?"—":esc(n.ativos))+"</td><td>"+(n.pendentes==null?"—":esc(n.pendentes))+"</td></tr></table>"+(n.atualizado_em?'<p class="nota">Atualizado em '+esc(n.atualizado_em)+' (Europe/Lisbon)</p>':"")}
 function tabela(r,data,plat){var linhas=r.registos.filter(function(x){return x.data===data&&(!plat||x.plataforma===plat)});
  return "<table><tr><th>Plataforma / serviço</th><th>"+esc(data)+"</th></tr>"+linhas.map(function(x){return "<tr><td>"+esc(x.plataforma)+"</td><td>"+esc(x.texto)+"</td></tr>"}).join("")+"</table>"}
 function desenhar(r){
@@ -95,7 +97,7 @@ function desenhar(r){
   grafico([{nome:"HappYnvest AI (seguidores totais)",cor:"#0f766e",valores:crescimento(globais),datas:datas},
   {nome:"S&P 500",cor:"#84cc16",valores:crescimento(sp),datas:datas}])+'</div><div>'+tabela(r,ultima,null)+"</div></div></div>";
  r.plataformas.forEach(function(p){var vals=seriePlat(p);html+='<div class="bloco"><h2>'+esc(p)+'</h2><div class="flex"><div>'+
-  grafico([{nome:p+" crescimento %",cor:"#0f766e",valores:crescimento(vals),datas:datas}])+'</div><div>'+tabela(r,ultima,p)+"</div></div></div>"});
+  grafico([{nome:p+" crescimento %",cor:"#0f766e",valores:crescimento(vals),datas:datas}])+'</div><div>'+(p==="Newsletter"?tabelaNewsletter(r):tabela(r,ultima,p))+"</div></div></div>"});
  document.getElementById("app").innerHTML=html;
 }
 const tokenInicial=lerToken();
