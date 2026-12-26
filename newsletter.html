@@ -43,7 +43,7 @@ hr{border:0;border-top:3px solid #B7E33C;margin:24px 0 16px}.slogan{font-weight:
 <form id="form-newsletter" onsubmit="return subscrever(event)">
 <label>Nome (opcional)<input id="nl-nome" autocomplete="name" placeholder="O teu primeiro nome"></label>
 <label>E-mail<input id="nl-email" type="email" autocomplete="email" placeholder="O teu e-mail" required></label>
-<input id="nl-website" name="nl-website" type="text" tabindex="-1" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" style="position:absolute;left:-9999px" aria-hidden="true">
+<input id="nl-extra" name="nl-extra-7f3" type="text" tabindex="-1" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" style="position:absolute;left:-9999px" aria-hidden="true">
 <label class="politicas-aceitacao" style="font-weight:400"><input id="nl-politicas" type="checkbox" style="width:auto"> Li e aceito todas as Políticas da HappYnvest AI (<a href="https://happynvestai.com/Condi%C3%A7%C3%B5es%20do%20Servi%C3%A7o" target="_blank" rel="noopener">Condições do Serviço</a> e <a href="https://happynvestai.com/Pol%C3%ADtica%20de%20Privacidade" target="_blank" rel="noopener">Política de Privacidade</a>)</label>
 <div id="msg-newsletter" aria-live="polite"></div>
 <button class="botao" id="btn-newsletter" type="submit">Subscrever</button></form>
@@ -74,14 +74,24 @@ var VERSAO_POLITICAS="2026-12-25-v3";
 function subscrever(ev){
   ev.preventDefault();
   var m=document.getElementById("msg-newsletter"),btn=document.getElementById("btn-newsletter");
-  if(!SUBSCRICAO_ATIVA){m.innerHTML='<p class="erro">Subscrições temporariamente indisponíveis. Tenta outra vez daqui a pouco.</p>';return false;}
+  function mostrarMsg(html){m.innerHTML=html;if(m.scrollIntoView)m.scrollIntoView({block:"center"});}
+  if(btn.disabled)return false;
+  if(!SUBSCRICAO_ATIVA){mostrarMsg('<p class="erro">Subscrições temporariamente indisponíveis. Tenta outra vez daqui a pouco.</p>');return false;}
   var nome=document.getElementById("nl-nome").value.trim();
   var email=document.getElementById("nl-email").value.trim().toLowerCase();
-  var website=document.getElementById("nl-website").value;
-  if(website)return false;
-  if(!document.getElementById("nl-politicas").checked){m.innerHTML='<p class="erro">Para subscreveres, lê e aceita as Condições do Serviço e a Política de Privacidade.</p>';return false;}
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){m.innerHTML='<p class="erro">Coloca um e-mail válido para subscreveres.</p>';return false;}
-  btn.disabled=true;btn.textContent="A subscrever…";m.innerHTML="";
+  /* Campo invisível: NUNCA bloquear em silêncio. O autofill do browser já o
+     preencheu a um utilizador real (26 dez 2026) e o clique em «Subscrever»
+     não fez nada, sem mensagem. Limpa-se e segue-se: as proteções reais são
+     aceitação das Políticas, limites no servidor e double opt-in. */
+  document.getElementById("nl-extra").value="";
+  var website="";
+  if(!document.getElementById("nl-politicas").checked){mostrarMsg('<p class="erro">Para subscreveres, lê e aceita as Condições do Serviço e a Política de Privacidade.</p>');return false;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){mostrarMsg('<p class="erro">Coloca um e-mail válido para subscreveres.</p>');return false;}
+  /* Mensagem AUTOMÁTICA e imediata ao clicar (pedido do dono, 26 dez 2026):
+     aparece logo, antes de o pedido terminar, para o utilizador ir ao
+     e-mail confirmar. Só é substituída se o envio falhar de todo. */
+  btn.disabled=true;btn.textContent="A enviar…";
+  mostrarMsg('<p class="ok-msg">📩 <strong>Verifica o teu e-mail e confirma a subscrição!</strong><br>Enviámos um e-mail de confirmação para <strong>'+email.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</strong> — abre-o e carrega em «Confirmar subscrição» para ativares a Newsletter HappYnvest AI. Se não o vires, verifica também o spam/lixo.</p>');
   var corpo=new URLSearchParams({acao:"subscrever",nome:nome,email:email,website:website,
     aceitouPoliticas:"sim",versaoPoliticas:VERSAO_POLITICAS,origem:"pagina-newsletter-dominio"});
   /* Apps Script não devolve cabeçalhos CORS: pedido simples (text/plain,
@@ -91,10 +101,10 @@ function subscrever(ev){
      acima, antes do envio; o servidor volta a validar tudo. */
   fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:corpo.toString()})
     .then(function(){btn.disabled=false;btn.textContent="Subscrever";
-      m.innerHTML='<p class="ok-msg">Pedido registado. Se esse e-mail puder ser subscrito, enviámos um e-mail de confirmação — abre-o e confirma a subscrição (verifica também o spam).</p>';
+      /* mantém a mensagem imediata já visível; só limpa o campo */
       document.getElementById("nl-email").value="";})
     .catch(function(){btn.disabled=false;btn.textContent="Subscrever";
-      m.innerHTML='<p class="erro">Não conseguimos registar a subscrição a partir daqui. Tenta outra vez ou escreve-nos para happynvestai@gmail.com.</p>';});
+      mostrarMsg('<p class="erro">Não conseguimos registar a subscrição a partir daqui. Tenta outra vez ou escreve-nos para happynvestai@gmail.com.</p>');});
   return false;
 }
 </script></body></html>
