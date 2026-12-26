@@ -488,7 +488,7 @@ async function copiarLinkAmigo(){try{await navigator.clipboard.writeText(LINK_CO
 async function partilharLinkAmigo(){if(navigator.share){try{await navigator.share({title:"HappYnvest AI — Convite",text:textoConviteAmigo(),url:LINK_CONVITE_SIMPLES});msgAmigo("Obrigado por recomendares a HappYnvest AI! 🪙",true)}catch(e){if(e&&e.name!=="AbortError")copiarLinkAmigo()}}
  else copiarLinkAmigo()}
 function msgAmigo(texto,ok){const m=$("msg-amigo");if(m)m.innerHTML=texto?`<p class="${ok?"ok-msg":"erro"}">${esc(texto)}</p>`:""}
-function sair(){const t=tokenSessao;limparSessao();voltarPrincipal();atualizar();if(t)chamarServidor("fecharSessao",t).catch(()=>{})}
+function sair(){const t=tokenSessao;limparSessao();const dlg=$("dlg-conta");if(dlg&&dlg.open)dlg.close();$("curso").style.display="none";$("perfil").style.display="none";$("pagina-principal").style.display="block";$("redes-topo").style.display="flex";$("banner-exemplo").style.display="block";$("rodape-newsletter").style.display="";window.scrollTo({top:0,behavior:"instant"});atualizar();if(t)setTimeout(()=>chamarServidor("fecharSessao",t).catch(()=>{}),0)}
 function abrirEliminarPerfil(){if(!utilizador||!perfil)return;const u=perfil;
  $("dlg-conta").innerHTML=`<div class="login-wrap">
  <button class="ver" style="float:right" onclick="fecharConta()">✕</button>
