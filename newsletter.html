@@ -47,6 +47,12 @@ hr{border:0;border-top:3px solid #B7E33C;margin:24px 0 16px}.slogan{font-weight:
 <label class="politicas-aceitacao" style="font-weight:400"><input id="nl-politicas" type="checkbox" style="width:auto"> Li e aceito todas as Políticas da HappYnvest AI (<a href="https://happynvestai.com/Condi%C3%A7%C3%B5es%20do%20Servi%C3%A7o" target="_blank" rel="noopener">Condições do Serviço</a> e <a href="https://happynvestai.com/Pol%C3%ADtica%20de%20Privacidade" target="_blank" rel="noopener">Política de Privacidade</a>)</label>
 <div id="msg-newsletter" aria-live="polite"></div>
 <button class="botao" id="btn-newsletter" type="submit">Subscrever</button></form>
+<section id="acao-newsletter" hidden aria-live="polite">
+<p class="detalhe" id="acao-texto">A verificar o teu link…</p>
+<div id="acao-msg"></div>
+<button class="botao" id="btn-acao-newsletter" type="button" disabled>Confirmar subscrição</button>
+<p class="nota"><a href="https://happynvestai.com/">Ver O Nosso Ecossistema</a></p>
+</section>
 <p class="nota">Enviamos um e-mail de confirmação — a subscrição só fica ativa depois de confirmares. Podes cancelar a qualquer momento, com um clique em cada edição.</p>
 <hr>
 <p class="small">🛡️ <strong>Anti-fraude:</strong> a HappYnvest AI nunca recomenda investimentos, nunca promete rentabilidades, nunca pede transferências para proteger fundos e nunca pede login, PIN, cartão ou códigos. Quem o fizer em nosso nome é fraude — denuncia.</p><section class="ajuda" aria-label="Ajuda">
@@ -107,4 +113,66 @@ function subscrever(ev){
       mostrarMsg('<p class="erro">Não conseguimos registar a subscrição a partir daqui. Tenta outra vez ou escreve-nos para happynvestai@gmail.com.</p>');});
   return false;
 }
+
+/* Confirmação/cancelamento no domínio (dono, 26 dez 2026): os emails já não
+   mostram script.google.com; trazem happynvestai.com/newsletter?confirmar=
+   ou ?cancelar=. O botão (POST) evita scanners de email agirem sozinhos. */
+(function(){
+  var q=new URLSearchParams(location.search);
+  var tokenConfirmar=q.get("confirmar"), tokenCancelar=q.get("cancelar");
+  if(!tokenConfirmar&&!tokenCancelar)return;
+  var acao=tokenConfirmar?"confirmar":"cancelar";
+  var token=tokenConfirmar||tokenCancelar;
+  document.getElementById("form-newsletter").hidden=true;
+  document.querySelector(".detalhe").hidden=true;
+  document.querySelector(".nota").hidden=true;
+  var sec=document.getElementById("acao-newsletter");sec.hidden=false;
+  var texto=document.getElementById("acao-texto"),msg=document.getElementById("acao-msg"),btn=document.getElementById("btn-acao-newsletter");
+  btn.textContent=acao==="confirmar"?"Confirmar subscrição":"Cancelar subscrição";
+  texto.textContent=acao==="confirmar"?"Carrega no botão para confirmares a Newsletter HappYnvest AI.":"Carrega no botão para deixares de receber a Newsletter HappYnvest AI. Sem conta, sem perguntas.";
+  function estado(cb){
+    var nome="hyEstadoNewsletter"+Math.floor(Math.random()*1e9);
+    var s=document.createElement("script");
+    var feito=false;
+    window[nome]=function(d){if(feito)return;feito=true;delete window[nome];s.remove();cb(d||{ok:false,estado:"invalido"});};
+    s.onerror=function(){if(feito)return;feito=true;delete window[nome];s.remove();cb(null);};
+    s.src=ENDPOINT+"?acao=estado-newsletter&token="+encodeURIComponent(token)+"&callback="+nome;
+    document.head.appendChild(s);
+    setTimeout(function(){if(!feito){feito=true;delete window[nome];s.remove();cb(null);}},12000);
+  }
+  function invalido(){
+    btn.hidden=true;
+    msg.innerHTML='<p class="erro">Este link já não está válido. Expirou, já foi usado ou a subscrição já foi tratada.</p><p><a class="botao" href="https://happynvestai.com/newsletter" style="text-decoration:none;text-align:center">Subscrever a Newsletter HappYnvest AI</a></p>';
+  }
+  estado(function(d){
+    if(!d){msg.innerHTML='<p class="erro">Não conseguimos verificar o link agora. Tenta outra vez daqui a pouco.</p>';return;}
+    if(acao==="confirmar"&&d.estado==="pendente")btn.disabled=false;
+    else if(acao==="cancelar"&&(d.estado==="confirmado"||d.estado==="pendente"))btn.disabled=false;
+    else invalido();
+  });
+  btn.addEventListener("click",function(){
+    btn.disabled=true;btn.textContent=acao==="confirmar"?"A confirmar…":"A cancelar…";msg.innerHTML="";
+    var corpo=new URLSearchParams({acao:acao,token:token,origem:"pagina-newsletter-dominio"});
+    fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:corpo.toString()})
+    .then(function(){
+      var tentativas=0;
+      (function sondar(){
+        estado(function(d){
+          tentativas++;
+          if(d&&d.estado==="invalido"){
+            btn.hidden=true;
+            msg.innerHTML=acao==="confirmar"
+              ?'<p class="ok-msg">✅ <strong>Subscrição confirmada 🪙</strong><br>Bem-vindo(a) à Newsletter HappYnvest AI! Enviámos-te um e-mail de boas-vindas.</p>'
+              :'<p class="ok-msg">✅ <strong>Subscrição cancelada</strong><br>Deixaste de receber a Newsletter HappYnvest AI. Obrigado pelo tempo connosco.</p>';
+            history.replaceState(null,"","https://happynvestai.com/newsletter");
+          }else if(tentativas<12){setTimeout(sondar,1500);}
+          else{btn.disabled=false;btn.textContent=acao==="confirmar"?"Confirmar subscrição":"Cancelar subscrição";
+            msg.innerHTML='<p class="erro">Ainda não conseguimos confirmar o resultado. Verifica o teu e-mail ou tenta outra vez.</p>';}
+        });
+      })();
+    })
+    .catch(function(){btn.disabled=false;btn.textContent=acao==="confirmar"?"Confirmar subscrição":"Cancelar subscrição";
+      msg.innerHTML='<p class="erro">Não conseguimos concluir agora. Tenta outra vez ou escreve-nos para happynvestai@gmail.com.</p>';});
+  });
+})();
 </script></body></html>
