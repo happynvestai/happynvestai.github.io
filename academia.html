@@ -488,7 +488,7 @@ async function copiarLinkAmigo(){try{await navigator.clipboard.writeText(LINK_CO
 async function partilharLinkAmigo(){if(navigator.share){try{await navigator.share({title:"HappYnvest AI — Convite",text:textoConviteAmigo(),url:LINK_CONVITE_SIMPLES});msgAmigo("Obrigado por recomendares a HappYnvest AI! 🪙",true)}catch(e){if(e&&e.name!=="AbortError")copiarLinkAmigo()}}
  else copiarLinkAmigo()}
 function msgAmigo(texto,ok){const m=$("msg-amigo");if(m)m.innerHTML=texto?`<p class="${ok?"ok-msg":"erro"}">${esc(texto)}</p>`:""}
-function sair(){const t=tokenSessao;limparSessao();const dlg=$("dlg-conta");if(dlg&&dlg.open)dlg.close();$("curso").style.display="none";$("perfil").style.display="none";$("pagina-principal").style.display="block";$("redes-topo").style.display="flex";$("banner-exemplo").style.display="block";$("rodape-newsletter").style.display="";window.scrollTo({top:0,behavior:"instant"});atualizar();if(t)setTimeout(()=>chamarServidor("fecharSessao",t).catch(()=>{}),0)}
+function sair(){const t=tokenSessao;limparSessao();renderSessao();try{const dlg=$("dlg-conta");if(dlg&&dlg.open)dlg.close();$("curso").style.display="none";$("perfil").style.display="none";$("pagina-principal").style.display="block";$("redes-topo").style.display="flex";$("banner-exemplo").style.display="block";const rodape=$("rodape-newsletter");if(rodape)rodape.style.display="";window.scrollTo({top:0,behavior:"instant"})}finally{atualizar();if(t)setTimeout(()=>chamarServidor("fecharSessao",t).catch(()=>{}),0)}}
 function abrirEliminarPerfil(){if(!utilizador||!perfil)return;const u=perfil;
  $("dlg-conta").innerHTML=`<div class="login-wrap">
  <button class="ver" style="float:right" onclick="fecharConta()">✕</button>
@@ -611,10 +611,10 @@ async function alterarPalavraPassePerfil(){const atual=$("perfil-pass-atual").va
 
 function entrarCurso(id){if(id!=="ativo")return;
  if(!utilizador){cursoPendente=id;abrirConta("Para veres o curso, cria a tua conta individual ou entra com a tua conta. A página principal e as avaliações continuam abertas a todas as pessoas.");return}
- $("pagina-principal").style.display="none";$("redes-topo").style.display="none";$("perfil").style.display="none";$("banner-exemplo").style.display="none";$("rodape-newsletter").style.display="none";
+ $("pagina-principal").style.display="none";$("redes-topo").style.display="none";$("perfil").style.display="none";$("banner-exemplo").style.display="none";const rodape=$("rodape-newsletter");if(rodape)rodape.style.display="none";
  $("curso").style.display="block";window.scrollTo({top:0})}
 function voltarPrincipal(){$("curso").style.display="none";$("perfil").style.display="none";
- $("pagina-principal").style.display="block";$("redes-topo").style.display="flex";$("banner-exemplo").style.display="block";$("rodape-newsletter").style.display="";window.scrollTo({top:0});render()}
+ $("pagina-principal").style.display="block";$("redes-topo").style.display="flex";$("banner-exemplo").style.display="block";const rodape=$("rodape-newsletter");if(rodape)rodape.style.display="";window.scrollTo({top:0});renderSessao();render()}
 function prepararAulas(){const feitas=new Set(perfil?.progresso?.ativo||[]);
  document.querySelectorAll("#aulas li").forEach((li,i)=>{
   if(!li.dataset.html)li.dataset.html=li.innerHTML;
