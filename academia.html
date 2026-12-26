@@ -236,7 +236,7 @@ function mostrarLogin(primeiro,migrar){$("dlg-conta").innerHTML=`<div class="log
  <p class="sub">${primeiro?`Olá, <strong>${esc(primeiro)}</strong>.<br>`:""}Introduz a tua palavra-passe para entrares na tua conta individual.${migrar?"<br><span class=\"nota\">A tua conta antiga deste navegador passa para a base de dados da plataforma, com o progresso, após confirmares o e-mail com um código.</span>":""}</p>
  <label>E-mail<input value="${esc(emailFluxo)}" disabled></label>
  <label>Palavra-passe<input id="l-pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')entrar()"></label>
- ${htmlAceitacaoPoliticas("l-politicas")}
+ ${migrar?htmlAceitacaoPoliticas("l-politicas"):""}
  <div id="msg-conta"></div>
  <button class="btn-avancar" onclick="entrar()">Entrar</button>
  <button class="link-ajuda" onclick="mostrarRecuperacao()">Esqueci-me da palavra-passe</button>
@@ -328,7 +328,7 @@ const FAQ=[
  ["Onde encontro a HappYnvest AI nas outras plataformas?","Na página principal da Academia tens uma fila de ícones clicáveis (Newsletter HappYnvest AI, Agenda HappYnvest — aderir, YouTube, Instagram, TikTok, Facebook, Threads, X, Pinterest e e-mail) e a mesma fila no rodapé. Cada ícone abre a página oficial numa nova aba."],
  ["Como instalo a app no telemóvel?","Na plataforma aparece o aviso «Instalar App» em baixo: carrega em INSTALAR e segue as instruções do teu navegador. No Android, menu ⋮ → «Instalar app» ou «Adicionar ao ecrã principal». No iPhone, Partilhar → «Adicionar ao ecrã principal». Fica um ícone HappYnvest AI no ecrã principal para acesso rápido; a conta e o progresso são os mesmos."],
  ["Aceitas receber notificações? Como ligo/desligo?","Ao abrires a plataforma perguntamos «Aceitas receber notificações?» — carrega em Ativar e aceita também no aviso do navegador/telemóvel. Podes ligar ou desligar quando quiseres em «O meu perfil» → Definições → Notificações; a tua escolha fica guardada no teu perfil e neste aparelho. Se recusares no navegador, tens de voltar a permitir nas definições do site/app do teu aparelho. As notificações são locais (deste aparelho, sem servidor de push remoto): incluem a contagem decrescente do lançamento (7→0, de 25 de dezembro a 1 de janeiro, às 00:00 de Lisboa) e servem para lembretes e boas-vindas. Sem push remoto, a contagem só aparece neste aparelho com permissão concedida — na plataforma, com a app/página ativa ou ao abrires nas 12 horas seguintes; para maior fiabilidade, ativa também as notificações em «O Nosso Ecossistema» (happynvestai.com). nunca para recomendações nem promessas. A HappYnvest AI nunca pede login, PIN, cartão ou códigos por notificação — quem o fizer é fraude."],
-["Onde está a parte Legal (Condições, Privacidade, Cookies e Processamento de Dados)?","No rodapé da plataforma, na secção Legal (Português por predefinição; passa o cursor por cima de «Idioma» — ou toca, no telemóvel — para escolheres English): Condições do Serviço, Política de Privacidade, Política de Cookies e Processamento de Dados, com anti-fraude, aviso educativo/risco, direitos RGPD (acesso em «O meu perfil» e eliminação do perfil) e contacto happynvestai@gmail.com. Também no registo/entrada e no registo/entrada, antes de entrares: tens de assinalar «Li e aceito todas as Políticas da HappYnvest AI». Guardamos no teu perfil a data e a versão aceite, que vês em «O meu perfil». Resumo: conteúdo educativo e gratuito, sem aconselhamento nem promessas, dados segregados, só o primeiro nome visível para os outros alunos e perfil eliminável por ti."],
+["Onde está a parte Legal (Condições, Privacidade, Cookies e Processamento de Dados)?","No rodapé da plataforma, na secção Legal (Português por predefinição; passa o cursor por cima de «Idioma» — ou toca, no telemóvel — para escolheres English): Condições do Serviço, Política de Privacidade, Política de Cookies e Processamento de Dados, com anti-fraude, aviso educativo/risco, direitos RGPD (acesso em «O meu perfil» e eliminação do perfil) e contacto happynvestai@gmail.com. No novo registo e na recuperação de palavra-passe tens de assinalar «Li e aceito todas as Políticas da HappYnvest AI»; quem já tem conta entra só com e-mail e palavra-passe, salvo se houver uma nova versão relevante das Políticas para aceitar. Guardamos no teu perfil a data e a versão aceite, que vês em «O meu perfil». Resumo: conteúdo educativo e gratuito, sem aconselhamento nem promessas, dados segregados, só o primeiro nome visível para os outros alunos e perfil eliminável por ti."],
  ["Como recebo o diploma?","O diploma é enviado de forma automática para o e-mail, após a conclusão de cada curso."]
 ];
 function mostrarAjuda(){$("dlg-conta").innerHTML=`<div class="ajuda-wrap">
@@ -447,13 +447,13 @@ function guardarSessao(r){utilizador=r.email;tokenSessao=r.token;perfil={nome:r.
 function limparSessao(){utilizador=null;perfil=null;tokenSessao=null;cursoPendente=null;
  localStorage.removeItem("hy_sessao");localStorage.removeItem("hy_token");localStorage.removeItem("hy_perfil_cache")}
 async function entrar(){const email=emailFluxo,pass=$("l-pass").value;msgConta("");
- if(!aceitouPoliticas("l-politicas"))return msgConta("Para entrares, lê e aceita as Condições do Serviço e a Política de Privacidade.");
+ if(migracaoLocal&&!aceitouPoliticas("l-politicas"))return msgConta("Para continuares, lê e aceita as Condições do Serviço e a Política de Privacidade.");
  if(migracaoLocal){if(migracaoLocal.pass!==await hash(pass))return msgConta("Palavra-passe incorreta para este e-mail. Tenta outra vez ou pede ajuda abaixo.");
   contaPendente={nome:migracaoLocal.nome,email,hashCliente:await hashSenhaCliente(email,pass),progressoInicial:migracaoLocal.progresso||null,aceitouPoliticas:true,versaoPoliticas:VERSAO_POLITICAS};
   await enviarCodigo();return}
- try{const r=await chamarServidor("entrarConta",email,await hashSenhaCliente(email,pass),true,VERSAO_POLITICAS);
+ try{const r=await chamarServidor("entrarConta",email,await hashSenhaCliente(email,pass));
   if(!r||!r.ok)return msgConta((r&&r.erro)||"Não conseguimos entrar. Tenta outra vez.");
-  guardarSessao(r);$("dlg-conta").close();atualizar();
+  guardarSessao(r);$("dlg-conta").close();atualizar();mostrarAceitacaoObrigatoria();
   if(cursoPendente){const id=cursoPendente;cursoPendente=null;entrarCurso(id)}}
  catch(e){msgConta("Não conseguimos ligar à plataforma a partir daqui. Abre a plataforma pelo link público HappYnvest AI e tenta outra vez.")}}
 const LINK_PAGINA_LINKS="https://happynvestai.com/";
