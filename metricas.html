@@ -47,7 +47,7 @@ function negado(msg){
  ${msg?`<p class="erro">${esc(msg)}</p>`:""}
  <form id="form-entrar"><label>E-mail da marca<input id="m-email" type="email" autocomplete="username" value="${EMAIL_MARCA}" required></label>
  <label>Palavra-passe<input id="m-pass" type="password" autocomplete="current-password" required></label>
- <label style="font-weight:400"><input type="checkbox" id="m-politicas" style="width:auto"> Li e aceito todas as Políticas da HappYnvest AI (<a href="https://happynvestai.com/Condi%C3%A7%C3%B5es%20do%20Servi%C3%A7o">Condições do Serviço</a> e <a href="https://happynvestai.com/Pol%C3%ADtica%20de%20Privacidade">Política de Privacidade</a>)</label>
+ <label style="font-weight:400"><input type="checkbox" id="m-politicas" autocomplete="off" style="width:auto"> Li e aceito todas as Políticas da HappYnvest AI (<a href="https://happynvestai.com/Condi%C3%A7%C3%B5es%20do%20Servi%C3%A7o">Condições do Serviço</a> e <a href="https://happynvestai.com/Pol%C3%ADtica%20de%20Privacidade">Política de Privacidade</a>)</label>
  <button class="botao" id="m-btn" type="submit">Entrar</button></form></div>`;
  document.getElementById("form-entrar").addEventListener("submit",async ev=>{
   ev.preventDefault();
