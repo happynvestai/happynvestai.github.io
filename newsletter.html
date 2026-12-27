@@ -93,22 +93,34 @@ function subscrever(ev){
   var website="";
   if(!document.getElementById("nl-politicas").checked){mostrarMsg('<p class="erro">Para subscreveres, lê e aceita as Condições do Serviço e a Política de Privacidade.</p>');return false;}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){mostrarMsg('<p class="erro">Coloca um e-mail válido para subscreveres.</p>');return false;}
-  /* Mensagem AUTOMÁTICA e imediata ao clicar (pedido do dono, 26 dez 2026):
-     aparece logo, antes de o pedido terminar, para o utilizador ir ao
-     e-mail confirmar. Só é substituída se o envio falhar de todo. */
+  /* Mensagens por estado (dono, 27 dez 2026): já ativo é informado;
+     pendente recebe outra vez o e-mail de confirmação. O resultado vem
+     por JSONP de uso único (reqId aleatório), porque o POST é no-cors. */
   btn.disabled=true;btn.textContent="A enviar…";
-  mostrarMsg('<p class="ok-msg">📩 <strong>Verifica o teu e-mail e confirma a subscrição!</strong><br>Enviámos um e-mail de confirmação para <strong>'+email.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</strong> — abre-o e carrega em «Confirmar subscrição» para ativares a Newsletter HappYnvest AI. Se não o vires, verifica também o spam/lixo.</p>');
-  var corpo=new URLSearchParams({acao:"subscrever",nome:nome,email:email,website:website,
+  mostrarMsg('<p class="ok-msg">📩 <strong>A registar a tua subscrição…</strong></p>');
+  var reqId="hy"+Array.from(crypto.getRandomValues(new Uint8Array(16))).map(function(b){return b.toString(16).padStart(2,"0")}).join("");
+  var corpo=new URLSearchParams({acao:"subscrever",nome:nome,email:email,website:website,reqId:reqId,
     aceitouPoliticas:"sim",versaoPoliticas:VERSAO_POLITICAS,origem:"pagina-newsletter-dominio"});
-  /* Apps Script não devolve cabeçalhos CORS: pedido simples (text/plain,
-     sem preflight) em modo no-cors. A resposta é opaca — não dá para ler
-     ok/erro do servidor; por isso a mensagem é genérica e a confirmação
-     real é o e-mail de double opt-in. Erros de validação são apanhados
-     acima, antes do envio; o servidor volta a validar tudo. */
+  function esc(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+  function terminar(html){btn.disabled=false;btn.textContent="Subscrever";mostrarMsg(html);document.getElementById("nl-email").value="";}
+  function mensagemPadrao(){return '<p class="ok-msg">📩 <strong>Verifica o teu e-mail e confirma a subscrição!</strong><br>Enviámos um e-mail de confirmação para <strong>'+esc(email)+'</strong> — abre-o e carrega em «Confirmar subscrição» para ativares a Newsletter HappYnvest AI. Se não o vires, verifica também o spam/lixo.</p>';}
+  function recolher(tentativa){
+    var nomeCb="hyResultado"+Math.floor(Math.random()*1e9),s=document.createElement("script"),feito=false;
+    function fim(d){if(feito)return;feito=true;delete window[nomeCb];s.remove();
+      if(d&&d.resultado){var r=d.resultado;
+        if(r.ok&&r.estado==="confirmado")terminar('<p class="ok-msg">✅ <strong>Já estás subscrito(a)!</strong><br>O e-mail <strong>'+esc(email)+'</strong> já tem a subscrição da Newsletter HappYnvest AI ativa. Não precisas de fazer mais nada — vais continuar a receber as edições. Podes cancelar a qualquer momento no rodapé de cada edição.</p>');
+        else if(r.ok&&r.estado==="pendente-reenviado")terminar('<p class="ok-msg">📩 <strong>A tua subscrição está pendente de confirmação.</strong><br>Reenviámos o e-mail de confirmação para <strong>'+esc(email)+'</strong> — abre o e-mail mais recente e carrega em «Confirmar subscrição» para ativares a Newsletter HappYnvest AI. Se não o vires, verifica também o spam/lixo.</p>');
+        else if(r.ok)terminar(mensagemPadrao());
+        else terminar('<p class="erro">'+esc(r.erro||"Não conseguimos registar a subscrição. Tenta outra vez.")+'</p>');
+      }else if(tentativa<14)setTimeout(function(){recolher(tentativa+1);},1200);
+      else terminar(mensagemPadrao());}
+    window[nomeCb]=fim;s.onerror=function(){fim(null);};
+    s.src=ENDPOINT+"?acao=api-resultado&reqId="+encodeURIComponent(reqId)+"&callback="+nomeCb;
+    document.head.appendChild(s);
+    setTimeout(function(){fim(null);},8000);
+  }
   fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:corpo.toString()})
-    .then(function(){btn.disabled=false;btn.textContent="Subscrever";
-      /* mantém a mensagem imediata já visível; só limpa o campo */
-      document.getElementById("nl-email").value="";})
+    .then(function(){recolher(0);})
     .catch(function(){btn.disabled=false;btn.textContent="Subscrever";
       mostrarMsg('<p class="erro">Não conseguimos registar a subscrição a partir daqui. Tenta outra vez ou escreve-nos para happynvestai@gmail.com.</p>');});
   return false;
