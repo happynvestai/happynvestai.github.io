@@ -24,7 +24,7 @@ a{color:#0F766E;font-weight:700}
 <div id="app"><div class="bloco estreito"><p class="nota">A verificar sessão…</p></div></div>
 <script>
 const HY_API_PLATAFORMA="https://script.google.com/macros/s/AKfycbxRp98aAKbQk7E-yGQ2Tpz6agzoMrNzfhUjuoaRUFADThPl9YJrDyaOehO8AssbatJy/exec";
-const EMAIL_MARCA="happynvestai@gmail.com",VERSAO_POLITICAS="2026-12-26-v4";
+const EMAIL_MARCA="happynvestai@gmail.com";
 let hyApiSeq=0;const hyApiPendentes={};
 window.addEventListener("message",e=>{const d=e.data;if(!d||d.hyAcademiaApi!==1)return;
  if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)&&e.origin!=="https://script.google.com")return;
@@ -47,17 +47,15 @@ function negado(msg){
  ${msg?`<p class="erro">${esc(msg)}</p>`:""}
  <form id="form-entrar"><label>E-mail da marca<input id="m-email" type="email" autocomplete="username" value="${EMAIL_MARCA}" required></label>
  <label>Palavra-passe<input id="m-pass" type="password" autocomplete="current-password" required></label>
- <label style="font-weight:400"><input type="checkbox" id="m-politicas" autocomplete="off" style="width:auto"> Li e aceito todas as Políticas da HappYnvest AI (<a href="https://happynvestai.com/Condi%C3%A7%C3%B5es%20do%20Servi%C3%A7o">Condições do Serviço</a> e <a href="https://happynvestai.com/Pol%C3%ADtica%20de%20Privacidade">Política de Privacidade</a>)</label>
  <button class="botao" id="m-btn" type="submit">Entrar</button></form></div>`;
  document.getElementById("form-entrar").addEventListener("submit",async ev=>{
   ev.preventDefault();
   const email=document.getElementById("m-email").value.trim().toLowerCase();
   const pass=document.getElementById("m-pass").value,btn=document.getElementById("m-btn");
   if(email!==EMAIL_MARCA)return negado("Acesso reservado ao perfil da marca.");
-  if(!document.getElementById("m-politicas").checked)return negado("Lê e aceita as Condições do Serviço e a Política de Privacidade.");
   btn.disabled=true;btn.textContent="A entrar…";
   try{
-   const r=await chamarServidor("entrarConta",email,await hash("HappYnvestAI|"+email+"|"+pass),true,VERSAO_POLITICAS);
+   const r=await chamarServidor("entrarConta",email,await hash("HappYnvestAI|"+email+"|"+pass));
    if(!r||!r.ok||!r.token)return negado((r&&r.erro)||"Não conseguimos entrar.");
    try{localStorage.setItem("hy_token",JSON.stringify(r.token))}catch(e){}
    carregar(r.token);
