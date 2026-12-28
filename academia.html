@@ -151,23 +151,6 @@ function mostrarPoliticas(tipo){tipoPoliticasAtual=tipo;
 function htmlAceitacaoPoliticas(id){return `<div class="politicas-check"><input id="${id}" type="checkbox" autocomplete="off">
  <label for="${id}" style="font-weight:400">Li e aceito todas as Políticas da HappYnvest AI (<button type="button" onclick="mostrarPoliticas('termos')">Condições do Serviço</button> e <button type="button" onclick="mostrarPoliticas('privacidade')">Política de Privacidade</button>)</label></div>`}
 function aceitouPoliticas(id){const c=$(id);return !!(c&&c.checked)}
-function mostrarAceitacaoObrigatoria(){if(!utilizador||!perfil)return;
- if(perfil.versaoPoliticasAceite===VERSAO_POLITICAS)return;
- $("dlg-conta").innerHTML=`<div class="login-wrap">
- <h3>Aceitação de Termos</h3>
- <p class="sub">Para continuares, deves aceitar os termos de serviço e a política de privacidade.</p>
- ${htmlAceitacaoPoliticas("a-politicas")}
- <div id="msg-conta"></div>
- <button class="btn-avancar" onclick="aceitarPoliticasObrigatorio()">Aceitar e Entrar</button>
- <button class="btn-cancelar" onclick="sair();fecharConta()">Sair</button>
- </div>`;
- if(!$("dlg-conta").open)$("dlg-conta").showModal()}
-async function aceitarPoliticasObrigatorio(){if(!aceitouPoliticas("a-politicas"))
-  return msgConta("Para continuares, lê e aceita as Condições do Serviço e a Política de Privacidade.");
- try{const r=await chamarServidor("aceitarPoliticas",tokenSessao,true,VERSAO_POLITICAS);
-  if(!r||!r.ok)return msgConta((r&&r.erro)||"Não conseguimos guardar a aceitação. Tenta outra vez.");
-  guardarSessao(r);fecharConta();atualizar()}
- catch(e){msgConta("Não conseguimos ligar à plataforma a partir daqui. Abre a plataforma pelo link público HappYnvest AI e tenta outra vez.")}}
 function fecharConta(){clearInterval(reenvioTimer);$("dlg-conta").close()}
 function abrirConta(aviso){emailFluxo="";
  $("dlg-conta").innerHTML=`<div class="login-wrap">
@@ -292,7 +275,7 @@ const FAQ=[
  ["Onde encontro a HappYnvest AI nas outras plataformas?","Na página principal da Academia tens uma fila de ícones clicáveis (Newsletter HappYnvest AI, Agenda HappYnvest — aderir, YouTube, Instagram, TikTok, Facebook, Threads, X, Pinterest e e-mail) e a mesma fila no rodapé. Cada ícone abre a página oficial numa nova aba."],
  ["Como instalo a app no telemóvel?","Na plataforma aparece o aviso «Instalar App» em baixo: carrega em INSTALAR e segue as instruções do teu navegador. No Android, menu ⋮ → «Instalar app» ou «Adicionar ao ecrã principal». No iPhone, Partilhar → «Adicionar ao ecrã principal». Fica um ícone HappYnvest AI no ecrã principal para acesso rápido; a conta e o progresso são os mesmos."],
  ["Aceitas receber notificações? Como ligo/desligo?","Ao abrires a plataforma perguntamos «Aceitas receber notificações?» — carrega em Ativar e aceita também no aviso do navegador/telemóvel. Podes ligar ou desligar quando quiseres em «O meu perfil» → Definições → Notificações; a tua escolha fica guardada no teu perfil e neste aparelho. Se recusares no navegador, tens de voltar a permitir nas definições do site/app do teu aparelho. As notificações são locais (deste aparelho, sem servidor de push remoto): incluem a contagem decrescente do lançamento (7→0, de 25 de dezembro a 1 de janeiro, às 00:00 de Lisboa) e servem para lembretes e boas-vindas. Sem push remoto, a contagem só aparece neste aparelho com permissão concedida — na plataforma, com a app/página ativa ou ao abrires nas 12 horas seguintes; para maior fiabilidade, ativa também as notificações em «O Nosso Ecossistema» (happynvestai.com). nunca para recomendações nem promessas. A HappYnvest AI nunca pede login, PIN, cartão ou códigos por notificação — quem o fizer é fraude."],
-["Onde está a parte Legal (Condições, Privacidade, Cookies e Processamento de Dados)?","No rodapé da plataforma, na secção Legal (Português por predefinição; passa o cursor por cima de «Idioma» — ou toca, no telemóvel — para escolheres English): Condições do Serviço, Política de Privacidade, Política de Cookies e Processamento de Dados, com anti-fraude, aviso educativo/risco, direitos RGPD (acesso em «O meu perfil» e eliminação do perfil) e contacto happynvestai@gmail.com. No novo registo e na recuperação de palavra-passe tens de assinalar «Li e aceito todas as Políticas da HappYnvest AI»; quem já tem conta entra só com e-mail e palavra-passe, salvo se houver uma nova versão relevante das Políticas para aceitar. Guardamos no teu perfil a data e a versão aceite, que vês em «O meu perfil». Resumo: conteúdo educativo e gratuito, sem aconselhamento nem promessas, dados segregados, só o primeiro nome visível para os outros alunos e perfil eliminável por ti."],
+["Onde está a parte Legal (Condições, Privacidade, Cookies e Processamento de Dados)?","No rodapé da plataforma, na secção Legal (Português por predefinição; passa o cursor por cima de «Idioma» — ou toca, no telemóvel — para escolheres English): Condições do Serviço, Política de Privacidade, Política de Cookies e Processamento de Dados, com anti-fraude, aviso educativo/risco, direitos RGPD (acesso em «O meu perfil» e eliminação do perfil) e contacto happynvestai@gmail.com. No novo registo e na recuperação de palavra-passe tens de assinalar «Li e aceito todas as Políticas da HappYnvest AI»; quem já tem perfil entra só com e-mail e palavra-passe e nunca volta a ver a aceitação de termos para colocar visto e continuar, mesmo que exista uma nova versão das Políticas. Guardamos no teu perfil a data e a versão aceite, que vês em «O meu perfil». Resumo: conteúdo educativo e gratuito, sem aconselhamento nem promessas, dados segregados, só o primeiro nome visível para os outros alunos e perfil eliminável por ti."],
  ["Como faço o curso aula a aula?","Entra no curso e usa a barra lateral: os módulos mostram as 7 aulas e a percentagem de cada módulo. Carrega numa aula para a ver no leitor, usa Aula anterior/Próxima aula e marca o visto ✓ quando terminares; podes desmarcar a qualquer momento. O progresso do curso e o cartão atualizam logo e, ao voltares, retomas na próxima aula por fazer. Depois da última aula, o quiz final desbloqueia; a seguir fazes a avaliação do curso e só após submeteres a avaliação recebes automaticamente o diploma no teu e-mail."],["Como recebo o diploma?","Depois da última aula fazes o quiz final e, a seguir, a avaliação do curso. Só após submeteres a avaliação é que o diploma é enviado automaticamente para o e-mail da tua conta. Depois de obtido, podes descarregá-lo sempre que entenderes, as vezes que quiseres, em «O meu perfil», na zona «Os meus diplomas», no botão «Descarregar diploma»."]
 ];
 function mostrarAjuda(){$("dlg-conta").innerHTML=`<div class="ajuda-wrap">
@@ -416,7 +399,7 @@ async function entrar(){const email=emailFluxo,pass=$("l-pass").value;msgConta("
   await enviarCodigo();return}
  try{const r=await chamarServidor("entrarConta",email,await hashSenhaCliente(email,pass));
   if(!r||!r.ok)return msgConta((r&&r.erro)||"Não conseguimos entrar. Tenta outra vez.");
-  guardarSessao(r);$("dlg-conta").close();atualizar();mostrarAceitacaoObrigatoria();
+  guardarSessao(r);$("dlg-conta").close();atualizar();
   if(cursoPendente){const id=cursoPendente;cursoPendente=null;entrarCurso(id)}}
  catch(e){msgConta("Não conseguimos ligar à plataforma a partir daqui. Abre a plataforma pelo link público HappYnvest AI e tenta outra vez.")}}
 const LINK_PAGINA_LINKS="https://happynvestai.com/";
@@ -727,10 +710,10 @@ function verAvaliacoes(id){const c=CURSOS.find(x=>x.id===id),s=stats(c),dlg=docu
   :"<p>Ainda não há avaliações. Quando os primeiros alunos fizerem o inquérito de satisfação, aparecem aqui só com o primeiro nome, as estrelas que deram e o comentário geral sobre o curso.</p>"}`;
  dlg.showModal();}
 
-atualizar();mostrarAceitacaoObrigatoria();
+atualizar();
 (async()=>{if(!tokenSessao)return;
  try{const r=await chamarServidor("obterConta",tokenSessao);
-  if(r&&r.ok){guardarSessao(r);atualizar();mostrarAceitacaoObrigatoria()}
+  if(r&&r.ok){guardarSessao(r);atualizar();}
   else{limparSessao();atualizar()}}catch(e){}})();
 </script><div class="instalar-app" id="instalar-app"><img src="https://drive.google.com/uc?id=1_KWRexRSbswfo7JIf0RCKmY6R52KXrAv&export=view&format=png" alt=""><div style="flex:1"><b>Instalar App</b><span>Adiciona a plataforma ao teu dispositivo para acesso rápido.</span></div><button onclick="instalarApp()">INSTALAR</button><button class="fechar-instalar" onclick="fecharInstalar()" aria-label="Fechar">✕</button></div>
 <script>
