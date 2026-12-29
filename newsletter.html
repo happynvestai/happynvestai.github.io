@@ -39,7 +39,7 @@ hr{border:0;border-top:3px solid #B7E33C;margin:24px 0 16px}.slogan{font-weight:
 <img class="logo" src="/icon-512.png" alt="HappYnvest AI — Investe com Inteligência • Pay Yourself First">
 <h1 class="titulo-newsletter"><svg viewBox="0 0 48 48" aria-hidden="true" role="img" aria-label="Newsletter HappYnvest AI"><circle cx="22" cy="25" r="18" fill="#0B7DBD" stroke="#9ACD00" stroke-width="4"/><g><rect x="13" y="19" width="18" height="12" rx="1.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M13 20l9 7 9-7" fill="none" stroke="#fff" stroke-width="2"/></g><circle cx="38" cy="10" r="7.5" fill="#B7E33C" stroke="#0B4F4A" stroke-width="1.5"/><text x="38" y="14" text-anchor="middle" font-size="10" font-weight="800" fill="#0B4F4A">€</text></svg><span>Newsletter HappYnvest AI</span></h1>
 <p class="frase">Finanças Pessoais, Literacia Financeira e Investimentos, Sem Complicações, ao Teu Ritmo.</p>
-<p class="detalhe">Grátis, sem conta necessária — só o teu e-mail. Confirmas a subscrição no e-mail que te enviarmos.</p>
+<p class="detalhe">Sem conta necessária — só o teu e-mail. Confirmas a subscrição no e-mail que te enviarmos.</p>
 <form id="form-newsletter" onsubmit="return subscrever(event)">
 <label>Nome (opcional)<input id="nl-nome" autocomplete="name" placeholder="O teu primeiro nome"></label>
 <label>E-mail<input id="nl-email" type="email" autocomplete="email" placeholder="O teu e-mail" required></label>
@@ -76,7 +76,7 @@ document.getElementById("ano").textContent=new Date().getFullYear();
    no servidor, subscreverNewsletter valida políticas/honeypot/limites. */
 var SUBSCRICAO_ATIVA=true;
 var ENDPOINT="https://script.google.com/macros/s/AKfycbxRp98aAKbQk7E-yGQ2Tpz6agzoMrNzfhUjuoaRUFADThPl9YJrDyaOehO8AssbatJy/exec";
-var VERSAO_POLITICAS="2026-12-28-v5";
+var VERSAO_POLITICAS="2026-12-29-v6";
 function subscrever(ev){
   ev.preventDefault();
   var m=document.getElementById("msg-newsletter"),btn=document.getElementById("btn-newsletter");
