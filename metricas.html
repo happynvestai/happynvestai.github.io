@@ -88,12 +88,19 @@ function desenhar(r){
  var datas=[...new Set(r.registos.map(function(x){return x.data}))].sort();
  var ultima=datas[datas.length-1];
  function seriePlat(p){return datas.map(function(d){var x=r.registos.filter(function(y){return y.data===d&&y.plataforma===p&&y.valor!=null})[0];return x?x.valor:null})}
- function crescimento(vals){return vals.map(function(v,i){return i===0?null:pct(v,vals[i-1])})}
- var globais=datas.map(function(d){var s=0,tem=false;r.registos.forEach(function(x){if(x.data===d&&x.metrica==="seguidores"&&x.valor!=null){s+=x.valor;tem=true}});return tem?s:null});
+ function crescimento(vals){var anterior=null;return vals.map(function(v){if(v==null)return null;var c=(anterior==null?null:pct(v,anterior));anterior=v;return c})}
+ function seguidoresPorData(d){var m={};r.registos.forEach(function(x){if(x.data===d&&x.metrica==="seguidores"&&x.valor!=null)m[x.plataforma]=x.valor});return m}
+ function crescimentoGlobal(){var anterior=null;return datas.map(function(d){var atual=seguidoresPorData(d);
+  if(!Object.keys(atual).length)return null;
+  if(!anterior){anterior=atual;return null}
+  var somaAtual=0,somaAnterior=0,comuns=0;
+  Object.keys(atual).forEach(function(p){if(anterior[p]!=null){somaAtual+=atual[p];somaAnterior+=anterior[p];comuns++}});
+  anterior=atual;return comuns?pct(somaAtual,somaAnterior):null})}
  var sp=seriePlat("S&P 500");
  var html='<div class="bloco"><h2>Crescimento global mensal (%) vs S&P 500 (%)</h2><div class="flex"><div>'+
-  grafico([{nome:"HappYnvest AI (seguidores totais)",cor:"#0f766e",valores:crescimento(globais),datas:datas},
-  {nome:"S&P 500",cor:"#84cc16",valores:crescimento(sp),datas:datas}])+'</div><div>'+tabela(r,ultima,null)+"</div></div></div>";
+  grafico([{nome:"HappYnvest AI (seguidores comparáveis)",cor:"#0f766e",valores:crescimentoGlobal(),datas:datas},
+  {nome:"S&P 500",cor:"#84cc16",valores:crescimento(sp),datas:datas}])+
+  '<p class="nota">Compara só plataformas com valor nas duas recolhas; datas intermédias sem essa métrica são ignoradas, sem alterar o histórico.</p></div><div>'+tabela(r,ultima,null)+"</div></div></div>";
  r.plataformas.forEach(function(p){var vals=seriePlat(p);html+='<div class="bloco"><h2>'+esc(p)+'</h2><div class="flex"><div>'+
   grafico([{nome:p+" crescimento %",cor:"#0f766e",valores:crescimento(vals),datas:datas}])+'</div><div>'+(p==="Newsletter"?tabelaNewsletter(r):tabela(r,ultima,p))+"</div></div></div>"});
  document.getElementById("app").innerHTML=html;
